@@ -56,9 +56,9 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             z-index: 99999;
             align-items: center;
             justify-content: center;
@@ -67,45 +67,35 @@
         #ios-dialog-backdrop.show { display: flex; }
         .ios-dialog {
             width: 100%;
-            max-width: 310px;
-            background: rgba(255, 255, 255, 0.98);
-            border-radius: 18px;
+            max-width: 295px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+            box-shadow: 0 22px 54px rgba(0,0,0,0.38);
             text-align: center;
-            animation: iosPop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+            animation: iosPop 0.17s cubic-bezier(0.2, 0.95, 0.3, 1.12);
         }
         @keyframes iosPop {
-            from { transform: scale(0.86); opacity: 0; }
+            from { transform: scale(0.84); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
         .ios-dialog-body { padding: 20px 18px 16px; }
-        .ios-dialog-badge {
-            display: inline-block;
-            background: #fee2e2;
-            color: #dc2626;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 3px 10px;
-            border-radius: 999px;
-            margin-bottom: 8px;
-        }
-        .ios-dialog-title { font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 6px; }
-        .ios-dialog-msg { font-size: 14px; color: #334155; margin: 0; line-height: 1.5; white-space: pre-line; }
-        .ios-dialog-actions { display: flex; border-top: 1px solid rgba(15, 23, 42, 0.14); }
+        .ios-dialog-title { font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 6px; }
+        .ios-dialog-msg { font-size: 14px; color: #334155; margin: 0; line-height: 1.48; white-space: pre-line; }
+        .ios-dialog-actions { display: flex; border-top: 0.5px solid rgba(15, 23, 42, 0.18); }
         .ios-dialog-btn {
             flex: 1;
             background: transparent;
             border: none;
-            padding: 14px 10px;
-            font-size: 15px;
-            font-weight: 700;
+            padding: 13px 10px;
+            font-size: 16px;
+            font-weight: 600;
             color: #007aff;
             cursor: pointer;
         }
-        .ios-dialog-btn + .ios-dialog-btn { border-left: 1px solid rgba(15, 23, 42, 0.14); }
-        .ios-dialog-btn.danger { color: #ff3b30; background: rgba(255, 59, 48, 0.06); }
-        .ios-dialog-btn:active { background: rgba(0,0,0,0.08); }
+        .ios-dialog-btn + .ios-dialog-btn { border-left: 0.5px solid rgba(15, 23, 42, 0.18); }
+        .ios-dialog-btn.danger { color: #ff3b30; font-weight: 700; }
+        .ios-dialog-btn:active { background: rgba(0,0,0,0.06); }
 
         .sound-pill {
             display: inline-flex;
@@ -116,21 +106,11 @@
             border-radius: 999px;
         }
         .sound-pill input[type="range"] {
-            width: 58px;
+            width: 64px;
             margin: 0;
             padding: 0;
             accent-color: #38bdf8;
             height: 16px;
-        }
-        .voice-test-btn {
-            background: #0ea5e9;
-            color: #fff;
-            border: none;
-            border-radius: 999px;
-            padding: 2px 8px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
         }
 
         @media print {
@@ -179,9 +159,8 @@
 <div id="ios-dialog-backdrop" role="dialog" aria-modal="true">
     <div class="ios-dialog">
         <div class="ios-dialog-body">
-            <div id="ios-dialog-badge" class="ios-dialog-badge">သတိပေးချက်</div>
-            <h4 id="ios-dialog-title" class="ios-dialog-title">ထွက်မည်</h4>
-            <p id="ios-dialog-msg" class="ios-dialog-msg"></p>
+            <h4 id="ios-dialog-title" class="ios-dialog-title">Log Out</h4>
+            <p id="ios-dialog-msg" class="ios-dialog-msg">ထွက်မှာလား၊ မထွက်ဘူးလား?</p>
         </div>
         <div id="ios-dialog-actions" class="ios-dialog-actions"></div>
     </div>
@@ -258,25 +237,25 @@
 </div>
 
 <script>
-    // Loud iOS-style Web Audio + Myanmar Voice (with guaranteed audio fallback)
-    const SoundEngine = (() => {
+    // Melodic iOS-style chime engine (no speech synthesis)
+    const MelodyEngine = (() => {
         let ctx = null, masterGain = null, compressor = null;
         let muted = localStorage.getItem('xray_sound_muted') === 'true';
-        let volume = parseFloat(localStorage.getItem('xray_sound_vol') || '1.0');
+        let volume = parseFloat(localStorage.getItem('xray_sound_vol') || '0.9');
 
         function ensureCtx() {
             if (!ctx) {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 ctx = new AudioCtx();
                 compressor = ctx.createDynamicsCompressor();
-                compressor.threshold.value = -6;
-                compressor.knee.value = 10;
-                compressor.ratio.value = 10;
-                compressor.attack.value = 0.002;
-                compressor.release.value = 0.12;
+                compressor.threshold.value = -10;
+                compressor.knee.value = 16;
+                compressor.ratio.value = 6;
+                compressor.attack.value = 0.004;
+                compressor.release.value = 0.22;
 
                 masterGain = ctx.createGain();
-                masterGain.gain.value = muted ? 0 : volume * 3.0;
+                masterGain.gain.value = muted ? 0 : volume * 1.4;
 
                 compressor.connect(masterGain);
                 masterGain.connect(ctx.destination);
@@ -285,23 +264,37 @@
             return ctx;
         }
 
-        function tone(freq, start, dur, type = 'sine', peak = 1.0, slideTo = null) {
+        function bell(freq, start, dur, peak = 0.45) {
             const c = ensureCtx();
             const now = c.currentTime + start;
             const osc = c.createOscillator();
+            const overtone = c.createOscillator();
             const gain = c.createGain();
-            osc.type = type;
+            const overGain = c.createGain();
+
+            osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, now);
-            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, now);
 
             gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(peak, now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
+            overGain.gain.setValueAtTime(0.0001, now);
+            overGain.gain.exponentialRampToValueAtTime(peak * 0.16, now + 0.008);
+            overGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.45);
+
             osc.connect(gain);
+            overtone.connect(overGain);
             gain.connect(compressor);
+            overGain.connect(compressor);
+
             osc.start(now);
-            osc.stop(now + dur + 0.02);
+            overtone.start(now);
+            osc.stop(now + dur + 0.03);
+            overtone.stop(now + dur + 0.03);
         }
 
         function play(name) {
@@ -309,86 +302,77 @@
             try {
                 switch (name) {
                     case 'click':
-                        tone(1450, 0, 0.05, 'triangle', 1.0, 720);
+                        bell(1046.5, 0, 0.11, 0.26); // soft C6 tap
                         break;
                     case 'open':
-                        tone(660, 0, 0.09, 'sine', 0.9, 990);
+                        bell(587.33, 0, 0.22, 0.28); // D5
+                        bell(880, 0.07, 0.30, 0.28); // A5
                         break;
                     case 'close':
-                        tone(880, 0, 0.09, 'sine', 0.85, 520);
+                        bell(880, 0, 0.20, 0.25);
+                        bell(587.33, 0.07, 0.28, 0.25);
                         break;
-                    case 'success':
                     case 'save':
-                        tone(880, 0, 0.14, 'sine', 1.0);
-                        tone(1174.66, 0.08, 0.22, 'sine', 1.0);
+                    case 'success':
+                        // Pleasant iOS major arpeggio
+                        bell(523.25, 0, 0.26, 0.32);    // C5
+                        bell(659.25, 0.08, 0.28, 0.32); // E5
+                        bell(783.99, 0.16, 0.34, 0.34); // G5
+                        bell(1046.5, 0.24, 0.48, 0.34); // C6
                         break;
-                    case 'warning':
-                        // Loud iOS-style alert chime
-                        tone(1046.5, 0, 0.14, 'triangle', 1.0);
-                        tone(1046.5, 0.18, 0.18, 'triangle', 1.0);
-                        tone(1318.5, 0.36, 0.2, 'sine', 0.95);
+                    case 'logoutPrompt':
+                        // Gentle iOS alert melody
+                        bell(783.99, 0, 0.28, 0.34);    // G5
+                        bell(659.25, 0.12, 0.30, 0.32); // E5
+                        bell(783.99, 0.24, 0.42, 0.34); // G5
+                        break;
+                    case 'logoutConfirm':
+                        // Calm farewell chord
+                        bell(659.25, 0, 0.35, 0.28);
+                        bell(523.25, 0.11, 0.45, 0.28);
+                        bell(392.00, 0.22, 0.60, 0.26);
                         break;
                     case 'error':
-                        tone(340, 0, 0.16, 'sawtooth', 1.0, 220);
-                        tone(240, 0.16, 0.24, 'triangle', 1.0, 170);
+                        bell(392.00, 0, 0.22, 0.32);
+                        bell(349.23, 0.11, 0.32, 0.32);
                         break;
                 }
-            } catch (_) {}
-        }
-
-        function speak(text) {
-            if (muted || !text) return;
-            try {
-                if (!('speechSynthesis' in window)) return;
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(text);
-                const voices = window.speechSynthesis.getVoices() || [];
-                const mmVoice = voices.find(v => /my(-|_)?mm|burmese|myanmar/i.test(v.lang) || /myanmar|burmese/i.test(v.name));
-                if (mmVoice) utter.voice = mmVoice;
-                utter.lang = (mmVoice && mmVoice.lang) || 'my-MM';
-                utter.volume = Math.max(0.2, Math.min(1.0, volume));
-                utter.rate = 1.0;
-                utter.pitch = 1.05;
-                window.speechSynthesis.speak(utter);
             } catch (_) {}
         }
 
         function setMuted(m) {
             muted = !!m;
             localStorage.setItem('xray_sound_muted', String(muted));
-            if (masterGain) masterGain.gain.value = muted ? 0 : volume * 3.0;
-            if (muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (masterGain) masterGain.gain.value = muted ? 0 : volume * 1.4;
             syncSoundUI();
         }
         function setVolume(v) {
-            volume = Math.max(0.1, Math.min(1.0, parseFloat(v) || 1.0));
+            volume = Math.max(0.1, Math.min(1.0, parseFloat(v) || 0.9));
             localStorage.setItem('xray_sound_vol', String(volume));
-            if (masterGain && !muted) masterGain.gain.value = volume * 3.0;
+            if (masterGain && !muted) masterGain.gain.value = volume * 1.4;
         }
         function getState() { return { muted, volume }; }
 
         ['pointerdown', 'keydown'].forEach(ev => {
             window.addEventListener(ev, () => {
                 ensureCtx();
-                if (masterGain) masterGain.gain.value = muted ? 0 : volume * 3.0;
+                if (masterGain) masterGain.gain.value = muted ? 0 : volume * 1.4;
             }, { passive: true });
         });
-        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-        return { play, speak, setMuted, setVolume, getState };
+        return { play, setMuted, setVolume, getState };
     })();
 
     window.toggleSoundMute = () => {
-        const st = SoundEngine.getState();
-        SoundEngine.setMuted(!st.muted);
-        if (!st.muted) { SoundEngine.play('click'); SoundEngine.speak('အသံဖွင့်လိုက်ပါပြီ'); }
+        const st = MelodyEngine.getState();
+        MelodyEngine.setMuted(!st.muted);
+        if (!st.muted) MelodyEngine.play('success');
     };
-    window.changeSoundVolume = (val) => { SoundEngine.setVolume(val); SoundEngine.play('click'); };
-    window.testMyanmarVoice = () => {
-        SoundEngine.play('warning');
-        SoundEngine.speak('စနစ်ထဲက ထွက်မယ်ဆိုရင် ထွက်မယ်လို့ သတိပေးပါတယ်');
+    window.changeSoundVolume = (val) => {
+        MelodyEngine.setVolume(val);
+        MelodyEngine.play('click');
     };
     function syncSoundUI() {
-        const st = SoundEngine.getState();
+        const st = MelodyEngine.getState();
         const icon = document.getElementById('sound-icon');
         const slider = document.getElementById('sound-vol');
         if (icon) icon.textContent = st.muted ? 'volume_off' : 'volume_up';
@@ -398,50 +382,45 @@
     document.addEventListener('click', (e) => {
         const target = e.target.closest('button, .material-icons[onclick], .del-btn');
         if (!target) return;
-        if (target.id === 'sound-toggle-btn' || target.classList.contains('voice-test-btn')) return;
-        if (target.classList.contains('btn-d') || target.classList.contains('del-btn')) SoundEngine.play('warning');
-        else SoundEngine.play('click');
+        if (target.id === 'sound-toggle-btn') return;
+        if (target.getAttribute('onclick') === 'confirmLogout()') return;
+        MelodyEngine.play('click');
     }, true);
 
-    window.iosAlert = (message, title = 'သတိပေးချက်', soundType = 'warning', spokenText = null) => {
+    window.iosAlert = (message, title = 'သတိပေးချက်', soundType = 'success') => {
         return new Promise((resolve) => {
-            SoundEngine.play(soundType);
-            SoundEngine.speak(spokenText || message);
+            MelodyEngine.play(soundType);
             const backdrop = document.getElementById('ios-dialog-backdrop');
-            document.getElementById('ios-dialog-badge').textContent = 'သတိပေးချက်';
             document.getElementById('ios-dialog-title').textContent = title;
             document.getElementById('ios-dialog-msg').textContent = message;
             document.getElementById('ios-dialog-actions').innerHTML = `<button class="ios-dialog-btn" id="ios-ok-btn">OK</button>`;
             backdrop.classList.add('show');
             document.getElementById('ios-ok-btn').onclick = () => {
-                SoundEngine.play('click');
+                MelodyEngine.play('click');
                 backdrop.classList.remove('show');
                 resolve();
             };
         });
     };
 
-    window.iosConfirm = (message, title = 'ထွက်မည်လား', confirmLabel = 'ထွက်မယ်', spokenText = null) => {
+    window.iosConfirm = (message, title = 'Log Out', cancelText = 'မထွက်တော့ပါ', confirmText = 'ထွက်မယ်') => {
         return new Promise((resolve) => {
-            SoundEngine.play('warning');
-            SoundEngine.speak(spokenText || message);
+            MelodyEngine.play('logoutPrompt');
             const backdrop = document.getElementById('ios-dialog-backdrop');
-            document.getElementById('ios-dialog-badge').textContent = 'အတည်ပြုချက်';
             document.getElementById('ios-dialog-title').textContent = title;
             document.getElementById('ios-dialog-msg').textContent = message;
             document.getElementById('ios-dialog-actions').innerHTML = `
-                <button class="ios-dialog-btn" id="ios-cancel-btn">မထွက်တော့ပါ</button>
-                <button class="ios-dialog-btn danger" id="ios-confirm-btn">${confirmLabel}</button>
+                <button class="ios-dialog-btn" id="ios-cancel-btn">${cancelText}</button>
+                <button class="ios-dialog-btn danger" id="ios-confirm-btn">${confirmText}</button>
             `;
             backdrop.classList.add('show');
             document.getElementById('ios-cancel-btn').onclick = () => {
-                SoundEngine.play('close');
-                SoundEngine.speak('မထွက်တော့ပါ');
+                MelodyEngine.play('close');
                 backdrop.classList.remove('show');
                 resolve(false);
             };
             document.getElementById('ios-confirm-btn').onclick = () => {
-                SoundEngine.play('error');
+                MelodyEngine.play('logoutConfirm');
                 backdrop.classList.remove('show');
                 resolve(true);
             };
@@ -450,15 +429,14 @@
 
     window.confirmLogout = async () => {
         const ok = await iosConfirm(
-            'စနစ်ထဲက ထွက်တော့မယ်နော်။ သေချာလား?',
-            'Log Out ထွက်မည်',
-            'ထွက်မယ်',
-            'စနစ်ထဲက ထွက်တော့မယ်နော်၊ သေချာလား'
+            'အကောင့်မှ Log Out ထွက်မှာလား၊ မထွက်ဘူးလား?',
+            'Log Out',
+            'မထွက်တော့ပါ',
+            'ထွက်မယ်'
         );
         if (ok) {
-            SoundEngine.speak('ထွက်ပါပြီ');
             sessionStorage.removeItem('isLoggedIn');
-            setTimeout(() => location.reload(), 650);
+            setTimeout(() => location.reload(), 420);
         }
     };
 </script>
@@ -531,13 +509,13 @@
     window.doLogin = async () => {
         const u = document.getElementById('userIn').value, p = document.getElementById('passIn').value;
         if(u === config.admin_user && p === config.admin_pass) {
-            SoundEngine.play('success'); SoundEngine.speak('အက်ဒမင်အကောင့် ဝင်ရောက်ပြီးပါပြီ');
+            MelodyEngine.play('success');
             sessionStorage.setItem('role', 'admin'); sessionStorage.setItem('isLoggedIn', 'true'); boot();
         } else if(u === config.user_user && p === config.user_pass) {
-            SoundEngine.play('success'); SoundEngine.speak('အကောင့် ဝင်ရောက်ပြီးပါပြီ');
+            MelodyEngine.play('success');
             sessionStorage.setItem('role', 'user'); sessionStorage.setItem('isLoggedIn', 'true'); boot();
         } else {
-            await iosAlert("Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။", "Login Failed!", 'error', 'အကောင့်အချက်အလက် မှားယွင်းနေပါတယ်');
+            await iosAlert("Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။", "Login Failed!", 'error');
         }
     };
     function boot() {
@@ -549,8 +527,7 @@
                     <div style="display:flex; align-items:center; gap:8px;">
                         <div class="sound-pill no-print">
                             <span id="sound-toggle-btn" class="material-icons" style="font-size:18px; cursor:pointer;" onclick="toggleSoundMute()"><span id="sound-icon">volume_up</span></span>
-                            <input id="sound-vol" type="range" min="0.2" max="1" step="0.05" value="1" onchange="changeSoundVolume(this.value)">
-                            <button class="voice-test-btn" onclick="testMyanmarVoice()">Test</button>
+                            <input id="sound-vol" type="range" min="0.1" max="1" step="0.05" value="0.9" onchange="changeSoundVolume(this.value)">
                         </div>
                         <div><span id="stat-dot" class="status-dot online-dot"></span> <span id="stat-text">Online</span></div>
                     </div>
@@ -586,7 +563,7 @@
                                 <tbody id="m-table-body"></tbody>
                             </table>
                         </div>
-                        <button class="btn btn-print no-print" onclick="SoundEngine.speak('လချုပ် ပရင့်ထုတ်နေပါတယ်'); window.print()"><span class="material-icons">print</span> လချုပ် PRINT ထုတ်ရန်</button>
+                        <button class="btn btn-print no-print" onclick="MelodyEngine.play('success'); window.print()"><span class="material-icons">print</span> လချုပ် PRINT ထုတ်ရန်</button>
                     </div>
                 </div>
                 <div id="view-y" style="display:none;" class="card print-area">
@@ -597,7 +574,7 @@
                             <tbody id="y-table-body"></tbody>
                         </table>
                     </div>
-                    <button class="btn btn-print no-print" onclick="SoundEngine.speak('နှစ်ချုပ် ပရင့်ထုတ်နေပါတယ်'); window.print()"><span class="material-icons">print</span> နှစ်ချုပ် PRINT ထုတ်ရန်</button>
+                    <button class="btn btn-print no-print" onclick="MelodyEngine.play('success'); window.print()"><span class="material-icons">print</span> နှစ်ချုပ် PRINT ထုတ်ရန်</button>
                 </div>
             </div>`;
         syncSoundUI();
@@ -608,20 +585,20 @@
         document.getElementById('monthIn').selectedIndex = d.getMonth();
         document.getElementById('dayIn').value = d.getDate();
         document.getElementById('yearIn').value = d.getFullYear();
-        document.getElementById('dayIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
-        document.getElementById('monthIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
-        document.getElementById('yearIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
+        document.getElementById('dayIn').addEventListener('change', () => { MelodyEngine.play('click'); window.updateUI(); });
+        document.getElementById('monthIn').addEventListener('change', () => { MelodyEngine.play('click'); window.updateUI(); });
+        document.getElementById('yearIn').addEventListener('change', () => { MelodyEngine.play('click'); window.updateUI(); });
         window.updateUI();
     }
     window.switchTab = (tab) => {
-        if(tab === 'm') { SoundEngine.speak('လချုပ်စာရင်း'); document.getElementById('view-m').style.display = 'block'; document.getElementById('view-y').style.display = 'none'; }
-        if(tab === 'y') { SoundEngine.speak('နှစ်ချုပ်စာရင်း'); document.getElementById('view-m').style.display = 'none'; document.getElementById('view-y').style.display = 'block'; }
+        if(tab === 'm') { document.getElementById('view-m').style.display = 'block'; document.getElementById('view-y').style.display = 'none'; }
+        if(tab === 'y') { document.getElementById('view-m').style.display = 'none'; document.getElementById('view-y').style.display = 'block'; }
         window.updateUI();
     };
-    window.openModal = (id) => { SoundEngine.play('open'); document.getElementById(id).style.display = 'block'; if(id === 'settingsModal') window.renderDrMgr(); };
-    window.closeModal = (id) => { SoundEngine.play('close'); document.getElementById(id).style.display = 'none'; };
-    window.openEntry = () => { SoundEngine.play('open'); SoundEngine.speak(`ရက် ${getSafeDay()} စာရင်းသွင်းမယ်`); document.getElementById('entryModal').style.display='block'; document.getElementById('dayLabel').innerText = getSafeDay(); window.renderEntryRows(doctors); };
-    window.closeEntry = async () => { SoundEngine.play('save'); SoundEngine.speak('စာရင်းသိမ်းပြီးပါပြီ'); document.getElementById('entryModal').style.display='none'; await saveToFirebase(); };
+    window.openModal = (id) => { MelodyEngine.play('open'); document.getElementById(id).style.display = 'block'; if(id === 'settingsModal') window.renderDrMgr(); };
+    window.closeModal = (id) => { MelodyEngine.play('close'); document.getElementById(id).style.display = 'none'; };
+    window.openEntry = () => { MelodyEngine.play('open'); document.getElementById('entryModal').style.display='block'; document.getElementById('dayLabel').innerText = getSafeDay(); window.renderEntryRows(doctors); };
+    window.closeEntry = async () => { MelodyEngine.play('save'); document.getElementById('entryModal').style.display='none'; await saveToFirebase(); };
     window.filterDoctors = () => { window.renderEntryRows(doctors.filter(dr => dr.toLowerCase().includes(document.getElementById('drSearch').value.toLowerCase()))); };
     window.renderEntryRows = (list) => {
         const d = getSafeDay(), m = document.getElementById('monthIn').value, y = getSafeYear();
@@ -635,7 +612,7 @@
         window.calcDaily();
     }
     window.updateVal = (idx, type, val) => {
-        SoundEngine.play('click');
+        MelodyEngine.play('click');
         const d = getSafeDay(), m = document.getElementById('monthIn').value, y = getSafeYear();
         const keys = getDatabaseKeys(m, y), writeKey = keys[1];
         if(!database[writeKey] && database[keys[0]]) { database[writeKey] = database[keys[0]]; delete database[keys[0]]; }
@@ -672,14 +649,14 @@
         document.getElementById('cfgAdminU').value = config.admin_user; document.getElementById('cfgAdminP').value = config.admin_pass;
         document.getElementById('cfgUserU').value = config.user_user; document.getElementById('cfgUserP').value = config.user_pass;
     }
-    window.updateRates = async () => { config.w_rate = +document.getElementById('rateW').value; config.r_rate = +document.getElementById('rateR').value; await saveToFirebase(); await iosAlert("နှုန်းထားများကို Update လုပ်ပြီးပါပြီ။", "Rates Updated!", 'success', 'နှုန်းထားတွေ ပြင်ပြီးပါပြီ'); };
-    window.updatePasswords = async () => { config.admin_user = document.getElementById('cfgAdminU').value; config.admin_pass = document.getElementById('cfgAdminP').value; config.user_user = document.getElementById('cfgUserU').value; config.user_pass = document.getElementById('cfgUserP').value; await saveToFirebase(); await iosAlert("Password များကို Update လုပ်ပြီးပါပြီ။", "Passwords Updated!", 'success', 'စကားဝှက်တွေ ပြင်ပြီးပါပြီ'); };
-    window.addDr = async () => { const n = document.getElementById('newDr').value.trim(); if(n) { doctors.push(n); document.getElementById('newDr').value=''; await saveToFirebase(); window.renderDrMgr(); SoundEngine.play('success'); SoundEngine.speak(`${n} ကို ထည့်ပြီးပါပြီ`); } };
-    window.removeDr = async (i) => { const drName = doctors[i]; const ok = await iosConfirm(`${drName} ကို စာရင်းမှ ဖျက်မှာ သေချာပါသလား?`, "Delete Doctor", "ဖျက်မယ်", `${drName} ကို ဖျက်မယ်နော်၊ သေချာလား`); if(ok) { doctors.splice(i,1); await saveToFirebase(); window.renderDrMgr(); SoundEngine.speak('ဖျက်ပြီးပါပြီ'); } };
+    window.updateRates = async () => { config.w_rate = +document.getElementById('rateW').value; config.r_rate = +document.getElementById('rateR').value; await saveToFirebase(); await iosAlert("နှုန်းထားများကို Update လုပ်ပြီးပါပြီ။", "Rates Updated!", 'success'); };
+    window.updatePasswords = async () => { config.admin_user = document.getElementById('cfgAdminU').value; config.admin_pass = document.getElementById('cfgAdminP').value; config.user_user = document.getElementById('cfgUserU').value; config.user_pass = document.getElementById('cfgUserP').value; await saveToFirebase(); await iosAlert("Password များကို Update လုပ်ပြီးပါပြီ။", "Passwords Updated!", 'success'); };
+    window.addDr = async () => { const n = document.getElementById('newDr').value.trim(); if(n) { doctors.push(n); document.getElementById('newDr').value=''; await saveToFirebase(); window.renderDrMgr(); MelodyEngine.play('success'); } };
+    window.removeDr = async (i) => { const drName = doctors[i]; const ok = await iosConfirm(`${drName} ကို စာရင်းမှ ဖျက်မှာလား၊ မဖျက်ဘူးလား?`, "Delete Doctor", "မဖျက်တော့ပါ", "ဖျက်မယ်"); if(ok) { doctors.splice(i,1); await saveToFirebase(); window.renderDrMgr(); } };
     window.renderDrMgr = () => { document.getElementById('drManagerList').innerHTML = doctors.map((dr, i) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #eee;"><span>${dr}</span><button class="del-btn" onclick="window.removeDr(${i})"><span class="material-icons">delete</span></button></div>`).join(''); }
     async function saveToFirebase() { await setDoc(doc(db, "xray_system", "main_data"), { db: database, cfg: config, drs: doctors }, { merge: true }); }
     window.openFullSheet = () => {
-        SoundEngine.play('open'); document.getElementById('fullSheetModal').style.display = 'block';
+        MelodyEngine.play('open'); document.getElementById('fullSheetModal').style.display = 'block';
         const m = document.getElementById('monthIn').value, y = getSafeYear(), mData = getMonthData(m, y);
         let headerHtml = `<tr><th class="sticky-col">Doctor</th>`; for (let day = 1; day <= 31; day++) headerHtml += `<th colspan="2">Day ${day}</th>`; headerHtml += `<th colspan="2">Total</th></tr><tr><th class="sticky-col"></th>`; for (let day = 1; day <= 31; day++) headerHtml += `<th>W</th><th>R</th>`; headerHtml += `<th>W</th><th>R</th></tr>`;
         let bodyHtml = "", dailyTotals = Array.from({ length: 32 }, () => ({ w: 0, r: 0 })), grandTotalW = 0, grandTotalR = 0;
@@ -691,7 +668,7 @@
         let totalRowHtml = `<tr class="grand-total-row"><td class="sticky-col">TOTAL</td>`; for (let day = 1; day <= 31; day++) totalRowHtml += `<td>${dailyTotals[day].w || ''}</td><td>${dailyTotals[day].r || ''}</td>`; totalRowHtml += `<td>${grandTotalW}</td><td>${grandTotalR}</td></tr>`;
         document.getElementById('fullSheetTable').innerHTML = `<thead>${headerHtml}</thead><tbody>${bodyHtml + totalRowHtml}</tbody>`;
     };
-    window.printFullSheet = () => { SoundEngine.play('success'); const styleEl = document.getElementById('fullSheetPrintStyle'); styleEl.innerHTML = `@media print { @page { size: landscape; margin: 8mm; } }`; window.print(); setTimeout(() => { styleEl.innerHTML = ""; }, 1000); };
+    window.printFullSheet = () => { MelodyEngine.play('success'); const styleEl = document.getElementById('fullSheetPrintStyle'); styleEl.innerHTML = `@media print { @page { size: landscape; margin: 8mm; } }`; window.print(); setTimeout(() => { styleEl.innerHTML = ""; }, 1000); };
     startSync();
 </script>
 </body>
