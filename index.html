@@ -11,7 +11,7 @@
             --entry-bg: #0f172a; --bg: #f1f5f9; --accent: #38bdf8;
             --online: #22c55e; --offline: #ef4444;
         }
-        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif; }
         body { background: var(--bg); margin: 0; padding: 10px; color: #1e293b; }
         
         .status-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; background: #1e293b; color: white; border-radius: 12px 12px 0 0; font-size: 12px; }
@@ -20,7 +20,8 @@
         .offline-dot { background-color: var(--offline); box-shadow: 0 0 8px var(--offline); }
 
         .card { background: white; border-radius: 12px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 12px; border: 1px solid #e2e8f0; }
-        .btn { border: none; padding: 10px; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; transition: 0.2s; }
+        .btn { border: none; padding: 10px; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; transition: transform 0.08s ease, opacity 0.2s ease; }
+        .btn:active { transform: scale(0.96); opacity: 0.9; }
         .btn-p { background: var(--primary); } .btn-s { background: var(--secondary); } .btn-d { background: var(--danger); } .btn-w { background: #6366f1; }
         .btn-print { background: #475569; margin-top: 10px; width: 100%; }
 
@@ -35,7 +36,7 @@
 
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; overflow-y: auto; padding: 15px; }
         #entryModal { background: var(--entry-bg); color: white; }
-        .entry-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; background: #1e293b; padding: 12px; border-radius: 10px; border: 1px solid #334155; }
+        .entry-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; background: #1e293b; padding: 12px; border-radius: 10px; border: 1px solid #334155; }
         .entry-row input { margin: 0; background: #020617; color: var(--accent); border: 1px solid #334155; }
         
         .entry-footer { position: sticky; bottom: -15px; background: #020617; margin: 15px -15px -15px -15px; padding: 15px; border-top: 3px solid var(--accent); text-align: center; }
@@ -50,6 +51,73 @@
         
         #clearSearch:hover { color: #ffffff !important; }
 
+        /* iOS-style Alert / Confirm Modal */
+        #ios-dialog-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        #ios-dialog-backdrop.show { display: flex; }
+        .ios-dialog {
+            width: 100%;
+            max-width: 300px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+            text-align: center;
+            animation: iosPop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+        }
+        @keyframes iosPop {
+            from { transform: scale(0.88); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .ios-dialog-body { padding: 20px 18px 16px; }
+        .ios-dialog-title { font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 6px; }
+        .ios-dialog-msg { font-size: 14px; color: #334155; margin: 0; line-height: 1.45; white-space: pre-line; }
+        .ios-dialog-actions {
+            display: flex;
+            border-top: 1px solid rgba(15, 23, 42, 0.14);
+        }
+        .ios-dialog-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 13px 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #007aff;
+            cursor: pointer;
+        }
+        .ios-dialog-btn + .ios-dialog-btn {
+            border-left: 1px solid rgba(15, 23, 42, 0.14);
+        }
+        .ios-dialog-btn.danger { color: #ff3b30; }
+        .ios-dialog-btn:active { background: rgba(0,0,0,0.06); }
+
+        .sound-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.12);
+            padding: 4px 8px;
+            border-radius: 999px;
+        }
+        .sound-pill input[type="range"] {
+            width: 68px;
+            margin: 0;
+            padding: 0;
+            accent-color: #38bdf8;
+            height: 16px;
+        }
+
         @media print {
             body * { visibility: hidden; }
             .print-area, .print-area * { 
@@ -59,7 +127,7 @@
             }
             body { background: #ffffff !important; }
             .print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; background: #ffffff !important; }
-            .btn-print, .btn, .status-bar, .no-print, input, select { display: none !important; }
+            .btn-print, .btn, .status-bar, .no-print, input, select, #ios-dialog-backdrop { display: none !important; }
             .card { background: #ffffff !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
             h3 { font-size: 20px !important; margin-bottom: 15px !important; text-align: center; color: #000000 !important; font-weight: bold; }
             table { font-size: 13px !important; width: 100% !important; border: 1.5px solid #000000 !important; border-collapse: collapse; background: #ffffff !important; }
@@ -91,6 +159,17 @@
 </div>
 
 <div id="app-root"></div>
+
+<!-- iOS-style Alert / Confirm Modal -->
+<div id="ios-dialog-backdrop" role="dialog" aria-modal="true">
+    <div class="ios-dialog">
+        <div class="ios-dialog-body">
+            <h4 id="ios-dialog-title" class="ios-dialog-title">သတိပေးချက်</h4>
+            <p id="ios-dialog-msg" class="ios-dialog-msg"></p>
+        </div>
+        <div id="ios-dialog-actions" class="ios-dialog-actions"></div>
+    </div>
+</div>
 
 <div id="fullSheetModal" class="modal print-area">
     <style id="fullSheetPrintStyle"></style>
@@ -161,6 +240,192 @@
         <button class="btn btn-d" style="width:100%; height: 50px;" onclick="closeModal('settingsModal')">CLOSE SETTINGS</button>
     </div>
 </div>
+
+<script>
+    // Loud iOS-style Web Audio Synthesizer
+    const SoundEngine = (() => {
+        let ctx = null;
+        let masterGain = null;
+        let compressor = null;
+        let muted = localStorage.getItem('xray_sound_muted') === 'true';
+        let volume = parseFloat(localStorage.getItem('xray_sound_vol') || '1.0');
+
+        function ensureCtx() {
+            if (!ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                ctx = new AudioCtx();
+                compressor = ctx.createDynamicsCompressor();
+                compressor.threshold.value = -8;
+                compressor.knee.value = 12;
+                compressor.ratio.value = 8;
+                compressor.attack.value = 0.002;
+                compressor.release.value = 0.12;
+
+                masterGain = ctx.createGain();
+                masterGain.gain.value = muted ? 0 : volume * 2.4; // Loud boost
+
+                compressor.connect(masterGain);
+                masterGain.connect(ctx.destination);
+            }
+            if (ctx.state === 'suspended') {
+                ctx.resume().catch(() => {});
+            }
+            return ctx;
+        }
+
+        function tone(freq, start, dur, type = 'sine', peak = 0.85, slideTo = null) {
+            const c = ensureCtx();
+            const now = c.currentTime + start;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(peak, now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+            osc.connect(gain);
+            gain.connect(compressor);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+        }
+
+        function play(name) {
+            if (muted) return;
+            try {
+                switch (name) {
+                    case 'click':
+                        // Crisp iOS tap
+                        tone(1450, 0, 0.045, 'triangle', 0.95, 720);
+                        tone(2900, 0, 0.02, 'sine', 0.45);
+                        break;
+                    case 'open':
+                        tone(660, 0, 0.09, 'sine', 0.75, 990);
+                        break;
+                    case 'close':
+                        tone(880, 0, 0.09, 'sine', 0.7, 520);
+                        break;
+                    case 'success':
+                    case 'save':
+                        // Bright iOS confirmation chime
+                        tone(880, 0, 0.14, 'sine', 0.9);
+                        tone(1174.66, 0.08, 0.22, 'sine', 0.95);
+                        tone(1760, 0.08, 0.18, 'triangle', 0.35);
+                        break;
+                    case 'warning':
+                        // iOS alert double-chime
+                        tone(1046.5, 0, 0.12, 'triangle', 0.95);
+                        tone(1046.5, 0.16, 0.18, 'triangle', 0.95);
+                        break;
+                    case 'error':
+                        // iOS-style error thud + buzz
+                        tone(340, 0, 0.14, 'sawtooth', 0.85, 220);
+                        tone(240, 0.13, 0.22, 'triangle', 0.9, 170);
+                        break;
+                }
+            } catch (_) {}
+        }
+
+        function setMuted(m) {
+            muted = !!m;
+            localStorage.setItem('xray_sound_muted', String(muted));
+            if (masterGain) masterGain.gain.value = muted ? 0 : volume * 2.4;
+            syncSoundUI();
+        }
+
+        function setVolume(v) {
+            volume = Math.max(0.1, Math.min(1.0, parseFloat(v) || 1.0));
+            localStorage.setItem('xray_sound_vol', String(volume));
+            if (masterGain && !muted) masterGain.gain.value = volume * 2.4;
+        }
+
+        function getState() { return { muted, volume }; }
+
+        // Unlock on first touch/click anywhere
+        ['pointerdown', 'keydown'].forEach(ev => {
+            window.addEventListener(ev, () => {
+                ensureCtx();
+                if (masterGain) masterGain.gain.value = muted ? 0 : volume * 2.4;
+            }, { passive: true });
+        });
+
+        return { play, setMuted, setVolume, getState };
+    })();
+
+    window.toggleSoundMute = () => {
+        const st = SoundEngine.getState();
+        SoundEngine.setMuted(!st.muted);
+        if (!st.muted) SoundEngine.play('click');
+    };
+    window.changeSoundVolume = (val) => {
+        SoundEngine.setVolume(val);
+        SoundEngine.play('click');
+    };
+    function syncSoundUI() {
+        const st = SoundEngine.getState();
+        const icon = document.getElementById('sound-icon');
+        const slider = document.getElementById('sound-vol');
+        if (icon) icon.textContent = st.muted ? 'volume_off' : 'volume_up';
+        if (slider) slider.value = st.volume;
+    }
+
+    // Play click sound on buttons/icons automatically
+    document.addEventListener('click', (e) => {
+        const target = e.target.closest('button, .material-icons[onclick], .del-btn');
+        if (!target) return;
+        if (target.id === 'sound-toggle-btn') return;
+        if (target.classList.contains('btn-d') || target.classList.contains('del-btn')) {
+            SoundEngine.play('warning');
+        } else {
+            SoundEngine.play('click');
+        }
+    }, true);
+
+    // iOS-style Alert & Confirm helpers
+    window.iosAlert = (message, title = 'သတိပေးချက်', soundType = 'warning') => {
+        return new Promise((resolve) => {
+            SoundEngine.play(soundType);
+            const backdrop = document.getElementById('ios-dialog-backdrop');
+            document.getElementById('ios-dialog-title').textContent = title;
+            document.getElementById('ios-dialog-msg').textContent = message;
+            const actions = document.getElementById('ios-dialog-actions');
+            actions.innerHTML = `<button class="ios-dialog-btn" id="ios-ok-btn">OK</button>`;
+            backdrop.classList.add('show');
+            document.getElementById('ios-ok-btn').onclick = () => {
+                SoundEngine.play('click');
+                backdrop.classList.remove('show');
+                resolve();
+            };
+        });
+    };
+
+    window.iosConfirm = (message, title = 'အတည်ပြုပါ', danger = true) => {
+        return new Promise((resolve) => {
+            SoundEngine.play('warning');
+            const backdrop = document.getElementById('ios-dialog-backdrop');
+            document.getElementById('ios-dialog-title').textContent = title;
+            document.getElementById('ios-dialog-msg').textContent = message;
+            const actions = document.getElementById('ios-dialog-actions');
+            actions.innerHTML = `
+                <button class="ios-dialog-btn" id="ios-cancel-btn">မလုပ်တော့ပါ</button>
+                <button class="ios-dialog-btn ${danger ? 'danger' : ''}" id="ios-confirm-btn">Delete</button>
+            `;
+            backdrop.classList.add('show');
+            document.getElementById('ios-cancel-btn').onclick = () => {
+                SoundEngine.play('close');
+                backdrop.classList.remove('show');
+                resolve(false);
+            };
+            document.getElementById('ios-confirm-btn').onclick = () => {
+                SoundEngine.play('error');
+                backdrop.classList.remove('show');
+                resolve(true);
+            };
+        });
+    };
+</script>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -241,11 +506,19 @@
         });
     }
 
-    window.doLogin = () => {
+    window.doLogin = async () => {
         const u = document.getElementById('userIn').value, p = document.getElementById('passIn').value;
-        if(u === config.admin_user && p === config.admin_pass) { sessionStorage.setItem('role', 'admin'); sessionStorage.setItem('isLoggedIn', 'true'); boot(); }
-        else if(u === config.user_user && p === config.user_pass) { sessionStorage.setItem('role', 'user'); sessionStorage.setItem('isLoggedIn', 'true'); boot(); }
-        else alert("Login Failed!");
+        if(u === config.admin_user && p === config.admin_pass) {
+            SoundEngine.play('success');
+            sessionStorage.setItem('role', 'admin'); sessionStorage.setItem('isLoggedIn', 'true'); boot();
+        }
+        else if(u === config.user_user && p === config.user_pass) {
+            SoundEngine.play('success');
+            sessionStorage.setItem('role', 'user'); sessionStorage.setItem('isLoggedIn', 'true'); boot();
+        }
+        else {
+            await iosAlert("Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။", "Login Failed!", 'error');
+        }
     };
 
     function boot() {
@@ -255,14 +528,22 @@
             <div id="app-body">
                 <div class="status-bar">
                     <span>PRO SYSTEM (<span id="role-text"></span>)</span>
-                    <div><span id="stat-dot" class="status-dot online-dot"></span> <span id="stat-text">Online</span></div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="sound-pill no-print">
+                            <span id="sound-toggle-btn" class="material-icons" style="font-size:18px; cursor:pointer;" onclick="toggleSoundMute()">
+                                <span id="sound-icon">volume_up</span>
+                            </span>
+                            <input id="sound-vol" type="range" min="0.1" max="1" step="0.05" value="1" onchange="changeSoundVolume(this.value)">
+                        </div>
+                        <div><span id="stat-dot" class="status-dot online-dot"></span> <span id="stat-text">Online</span></div>
+                    </div>
                 </div>
                 
                 <div class="card no-print" style="display:flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-radius: 0 0 12px 12px; border-top: none;">
                     <b>DASHBOARD</b>
                     <div style="display:flex; gap: 15px;">
                         <span class="material-icons" id="admin-gear" style="display:none; cursor:pointer;" onclick="openModal('settingsModal')">settings</span>
-                        <span class="material-icons" style="color:var(--danger); cursor:pointer;" onclick="location.reload()">logout</span>
+                        <span class="material-icons" style="color:var(--danger); cursor:pointer;" onclick="SoundEngine.play('close'); setTimeout(()=>location.reload(), 120)">logout</span>
                     </div>
                 </div>
 
@@ -314,6 +595,7 @@
                 </div>
             </div>`;
 
+        syncSoundUI();
         document.getElementById('role-text').innerText = sessionStorage.getItem('role').toUpperCase();
         if(sessionStorage.getItem('role') === 'admin') document.getElementById('admin-gear').style.display = 'block';
         
@@ -323,9 +605,9 @@
         document.getElementById('dayIn').value = d.getDate();
         document.getElementById('yearIn').value = d.getFullYear();
 
-        document.getElementById('dayIn').addEventListener('change', () => window.updateUI());
-        document.getElementById('monthIn').addEventListener('change', () => window.updateUI());
-        document.getElementById('yearIn').addEventListener('change', () => window.updateUI());
+        document.getElementById('dayIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
+        document.getElementById('monthIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
+        document.getElementById('yearIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
 
         window.updateUI();
     }
@@ -336,16 +618,25 @@
         window.updateUI();
     };
 
-    window.openModal = (id) => { document.getElementById(id).style.display = 'block'; if(id === 'settingsModal') window.renderDrMgr(); };
-    window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+    window.openModal = (id) => {
+        SoundEngine.play('open');
+        document.getElementById(id).style.display = 'block';
+        if(id === 'settingsModal') window.renderDrMgr();
+    };
+    window.closeModal = (id) => {
+        SoundEngine.play('close');
+        document.getElementById(id).style.display = 'none';
+    };
 
     window.openEntry = () => {
+        SoundEngine.play('open');
         document.getElementById('entryModal').style.display='block';
         document.getElementById('dayLabel').innerText = getSafeDay();
         window.renderEntryRows(doctors);
     };
 
     window.closeEntry = async () => {
+        SoundEngine.play('save');
         document.getElementById('entryModal').style.display='none';
         await saveToFirebase();
     };
@@ -363,7 +654,7 @@
             const idx = doctors.indexOf(dr);
             const val = mData[d]?.[idx] || {w:'', r:''};
             return `<div class="entry-row">
-                <div style="color:white; grid-column: span 3; font-weight:bold; font-size:13px;">${dr}</div>
+                <div style="color:white; grid-column: span 2; font-weight:bold; font-size:13px;">${dr}</div>
                 <input type="number" value="${val.w}" placeholder="W" onchange="window.updateVal(${idx}, 'w', this.value)">
                 <input type="number" value="${val.r}" placeholder="R" onchange="window.updateVal(${idx}, 'r', this.value)">
             </div>`;
@@ -372,6 +663,7 @@
     }
 
     window.updateVal = (idx, type, val) => {
+        SoundEngine.play('click');
         const d = getSafeDay(), m = document.getElementById('monthIn').value, y = getSafeYear();
         const keys = getDatabaseKeys(m, y);
         const writeKey = keys[1]; 
@@ -481,7 +773,7 @@
         config.w_rate = +document.getElementById('rateW').value;
         config.r_rate = +document.getElementById('rateR').value;
         await saveToFirebase();
-        alert("💰 Rates Updated!");
+        await iosAlert("နှုန်းထားများကို Update လုပ်ပြီးပါပြီ။", "Rates Updated!", 'success');
     };
 
     window.updatePasswords = async () => {
@@ -490,16 +782,23 @@
         config.user_user = document.getElementById('cfgUserU').value;
         config.user_pass = document.getElementById('cfgUserP').value;
         await saveToFirebase();
-        alert("🔑 Passwords Updated!");
+        await iosAlert("Password များကို Update လုပ်ပြီးပါပြီ။", "Passwords Updated!", 'success');
     };
 
     window.addDr = async () => {
-        const n = document.getElementById('newDr').value;
-        if(n) { doctors.push(n); document.getElementById('newDr').value=''; await saveToFirebase(); window.renderDrMgr(); }
+        const n = document.getElementById('newDr').value.trim();
+        if(n) {
+            doctors.push(n);
+            document.getElementById('newDr').value='';
+            await saveToFirebase();
+            window.renderDrMgr();
+            SoundEngine.play('success');
+        }
     };
 
     window.removeDr = async (i) => {
-        if(confirm(`Delete ${doctors[i]}?`)) { doctors.splice(i,1); await saveToFirebase(); window.renderDrMgr(); }
+        const ok = await iosConfirm(`${doctors[i]} ကို စာရင်းမှ ဖျက်မှာ သေချာပါသလား?`, "Delete Doctor", true);
+        if(ok) { doctors.splice(i,1); await saveToFirebase(); window.renderDrMgr(); }
     };
 
     window.renderDrMgr = () => {
@@ -516,6 +815,7 @@
     }
 
     window.openFullSheet = () => {
+        SoundEngine.play('open');
         document.getElementById('fullSheetModal').style.display = 'block';
         const m = document.getElementById('monthIn').value, y = getSafeYear();
         const mData = getMonthData(m, y);
@@ -556,6 +856,7 @@
     };
 
     window.printFullSheet = () => {
+        SoundEngine.play('success');
         const styleEl = document.getElementById('fullSheetPrintStyle');
         styleEl.innerHTML = `@media print { @page { size: landscape; margin: 8mm; } }`;
         window.print();
