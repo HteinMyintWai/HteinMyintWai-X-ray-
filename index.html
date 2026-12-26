@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
@@ -56,10 +56,10 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.65);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            z-index: 9999;
+            z-index: 99999;
             align-items: center;
             justify-content: center;
             padding: 24px;
@@ -67,40 +67,45 @@
         #ios-dialog-backdrop.show { display: flex; }
         .ios-dialog {
             width: 100%;
-            max-width: 300px;
-            background: rgba(255, 255, 255, 0.96);
-            border-radius: 16px;
+            max-width: 310px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.45);
             text-align: center;
-            animation: iosPop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+            animation: iosPop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1);
         }
         @keyframes iosPop {
-            from { transform: scale(0.88); opacity: 0; }
+            from { transform: scale(0.86); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
         .ios-dialog-body { padding: 20px 18px 16px; }
-        .ios-dialog-title { font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 6px; }
-        .ios-dialog-msg { font-size: 14px; color: #334155; margin: 0; line-height: 1.45; white-space: pre-line; }
-        .ios-dialog-actions {
-            display: flex;
-            border-top: 1px solid rgba(15, 23, 42, 0.14);
+        .ios-dialog-badge {
+            display: inline-block;
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
         }
+        .ios-dialog-title { font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 6px; }
+        .ios-dialog-msg { font-size: 14px; color: #334155; margin: 0; line-height: 1.5; white-space: pre-line; }
+        .ios-dialog-actions { display: flex; border-top: 1px solid rgba(15, 23, 42, 0.14); }
         .ios-dialog-btn {
             flex: 1;
             background: transparent;
             border: none;
-            padding: 13px 10px;
-            font-size: 16px;
-            font-weight: 600;
+            padding: 14px 10px;
+            font-size: 15px;
+            font-weight: 700;
             color: #007aff;
             cursor: pointer;
         }
-        .ios-dialog-btn + .ios-dialog-btn {
-            border-left: 1px solid rgba(15, 23, 42, 0.14);
-        }
-        .ios-dialog-btn.danger { color: #ff3b30; }
-        .ios-dialog-btn:active { background: rgba(0,0,0,0.06); }
+        .ios-dialog-btn + .ios-dialog-btn { border-left: 1px solid rgba(15, 23, 42, 0.14); }
+        .ios-dialog-btn.danger { color: #ff3b30; background: rgba(255, 59, 48, 0.06); }
+        .ios-dialog-btn:active { background: rgba(0,0,0,0.08); }
 
         .sound-pill {
             display: inline-flex;
@@ -111,7 +116,7 @@
             border-radius: 999px;
         }
         .sound-pill input[type="range"] {
-            width: 60px;
+            width: 58px;
             margin: 0;
             padding: 0;
             accent-color: #38bdf8;
@@ -174,7 +179,8 @@
 <div id="ios-dialog-backdrop" role="dialog" aria-modal="true">
     <div class="ios-dialog">
         <div class="ios-dialog-body">
-            <h4 id="ios-dialog-title" class="ios-dialog-title">သတိပေးချက်</h4>
+            <div id="ios-dialog-badge" class="ios-dialog-badge">သတိပေးချက်</div>
+            <h4 id="ios-dialog-title" class="ios-dialog-title">ထွက်မည်</h4>
             <p id="ios-dialog-msg" class="ios-dialog-msg"></p>
         </div>
         <div id="ios-dialog-actions" class="ios-dialog-actions"></div>
@@ -252,11 +258,9 @@
 </div>
 
 <script>
-    // Loud iOS-style Web Audio + Myanmar Voice (TTS) Engine
+    // Loud iOS-style Web Audio + Myanmar Voice (with guaranteed audio fallback)
     const SoundEngine = (() => {
-        let ctx = null;
-        let masterGain = null;
-        let compressor = null;
+        let ctx = null, masterGain = null, compressor = null;
         let muted = localStorage.getItem('xray_sound_muted') === 'true';
         let volume = parseFloat(localStorage.getItem('xray_sound_vol') || '1.0');
 
@@ -265,25 +269,23 @@
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 ctx = new AudioCtx();
                 compressor = ctx.createDynamicsCompressor();
-                compressor.threshold.value = -8;
-                compressor.knee.value = 12;
-                compressor.ratio.value = 8;
+                compressor.threshold.value = -6;
+                compressor.knee.value = 10;
+                compressor.ratio.value = 10;
                 compressor.attack.value = 0.002;
                 compressor.release.value = 0.12;
 
                 masterGain = ctx.createGain();
-                masterGain.gain.value = muted ? 0 : volume * 2.5;
+                masterGain.gain.value = muted ? 0 : volume * 3.0;
 
                 compressor.connect(masterGain);
                 masterGain.connect(ctx.destination);
             }
-            if (ctx.state === 'suspended') {
-                ctx.resume().catch(() => {});
-            }
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
             return ctx;
         }
 
-        function tone(freq, start, dur, type = 'sine', peak = 0.9, slideTo = null) {
+        function tone(freq, start, dur, type = 'sine', peak = 1.0, slideTo = null) {
             const c = ensureCtx();
             const now = c.currentTime + start;
             const osc = c.createOscillator();
@@ -307,54 +309,46 @@
             try {
                 switch (name) {
                     case 'click':
-                        tone(1450, 0, 0.045, 'triangle', 0.95, 720);
-                        tone(2900, 0, 0.02, 'sine', 0.45);
+                        tone(1450, 0, 0.05, 'triangle', 1.0, 720);
                         break;
                     case 'open':
-                        tone(660, 0, 0.09, 'sine', 0.8, 990);
+                        tone(660, 0, 0.09, 'sine', 0.9, 990);
                         break;
                     case 'close':
-                        tone(880, 0, 0.09, 'sine', 0.75, 520);
+                        tone(880, 0, 0.09, 'sine', 0.85, 520);
                         break;
                     case 'success':
                     case 'save':
-                        tone(880, 0, 0.14, 'sine', 0.95);
+                        tone(880, 0, 0.14, 'sine', 1.0);
                         tone(1174.66, 0.08, 0.22, 'sine', 1.0);
                         break;
                     case 'warning':
-                        tone(1046.5, 0, 0.12, 'triangle', 0.95);
-                        tone(1046.5, 0.16, 0.18, 'triangle', 0.95);
+                        // Loud iOS-style alert chime
+                        tone(1046.5, 0, 0.14, 'triangle', 1.0);
+                        tone(1046.5, 0.18, 0.18, 'triangle', 1.0);
+                        tone(1318.5, 0.36, 0.2, 'sine', 0.95);
                         break;
                     case 'error':
-                        tone(340, 0, 0.14, 'sawtooth', 0.9, 220);
-                        tone(240, 0.13, 0.22, 'triangle', 0.95, 170);
+                        tone(340, 0, 0.16, 'sawtooth', 1.0, 220);
+                        tone(240, 0.16, 0.24, 'triangle', 1.0, 170);
                         break;
                 }
             } catch (_) {}
         }
 
-        function pickMyanmarVoice() {
-            if (!('speechSynthesis' in window)) return null;
-            const voices = window.speechSynthesis.getVoices() || [];
-            return (
-                voices.find(v => /my(-|_)?mm|burmese|myanmar/i.test(v.lang) || /myanmar|burmese/i.test(v.name)) ||
-                voices[0] ||
-                null
-            );
-        }
-
-        function speak(text, opts = {}) {
+        function speak(text) {
             if (muted || !text) return;
             try {
                 if (!('speechSynthesis' in window)) return;
                 window.speechSynthesis.cancel();
                 const utter = new SpeechSynthesisUtterance(text);
-                const voice = pickMyanmarVoice();
-                if (voice) utter.voice = voice;
-                utter.lang = (voice && voice.lang) || 'my-MM';
+                const voices = window.speechSynthesis.getVoices() || [];
+                const mmVoice = voices.find(v => /my(-|_)?mm|burmese|myanmar/i.test(v.lang) || /myanmar|burmese/i.test(v.name));
+                if (mmVoice) utter.voice = mmVoice;
+                utter.lang = (mmVoice && mmVoice.lang) || 'my-MM';
                 utter.volume = Math.max(0.2, Math.min(1.0, volume));
-                utter.rate = opts.rate || 1.02;
-                utter.pitch = opts.pitch || 1.05;
+                utter.rate = 1.0;
+                utter.pitch = 1.05;
                 window.speechSynthesis.speak(utter);
             } catch (_) {}
         }
@@ -362,48 +356,36 @@
         function setMuted(m) {
             muted = !!m;
             localStorage.setItem('xray_sound_muted', String(muted));
-            if (masterGain) masterGain.gain.value = muted ? 0 : volume * 2.5;
+            if (masterGain) masterGain.gain.value = muted ? 0 : volume * 3.0;
             if (muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
             syncSoundUI();
         }
-
         function setVolume(v) {
             volume = Math.max(0.1, Math.min(1.0, parseFloat(v) || 1.0));
             localStorage.setItem('xray_sound_vol', String(volume));
-            if (masterGain && !muted) masterGain.gain.value = volume * 2.5;
+            if (masterGain && !muted) masterGain.gain.value = volume * 3.0;
         }
-
         function getState() { return { muted, volume }; }
 
         ['pointerdown', 'keydown'].forEach(ev => {
             window.addEventListener(ev, () => {
                 ensureCtx();
-                if (masterGain) masterGain.gain.value = muted ? 0 : volume * 2.5;
+                if (masterGain) masterGain.gain.value = muted ? 0 : volume * 3.0;
             }, { passive: true });
         });
-
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.getVoices();
-        }
-
+        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
         return { play, speak, setMuted, setVolume, getState };
     })();
 
     window.toggleSoundMute = () => {
         const st = SoundEngine.getState();
         SoundEngine.setMuted(!st.muted);
-        if (!st.muted) {
-            SoundEngine.play('click');
-            SoundEngine.speak('အသံဖွင့်လိုက်ပါပြီ');
-        }
+        if (!st.muted) { SoundEngine.play('click'); SoundEngine.speak('အသံဖွင့်လိုက်ပါပြီ'); }
     };
-    window.changeSoundVolume = (val) => {
-        SoundEngine.setVolume(val);
-        SoundEngine.play('click');
-    };
+    window.changeSoundVolume = (val) => { SoundEngine.setVolume(val); SoundEngine.play('click'); };
     window.testMyanmarVoice = () => {
-        SoundEngine.play('success');
-        SoundEngine.speak('မင်္ဂလာပါ၊ စနစ်ထဲက ထွက်မယ်ဆိုရင် ထွက်မယ်လို့ ပြောပေးပါတယ်');
+        SoundEngine.play('warning');
+        SoundEngine.speak('စနစ်ထဲက ထွက်မယ်ဆိုရင် ထွက်မယ်လို့ သတိပေးပါတယ်');
     };
     function syncSoundUI() {
         const st = SoundEngine.getState();
@@ -413,28 +395,23 @@
         if (slider) slider.value = st.volume;
     }
 
-    // Play tap sound + short Myanmar voice cues on buttons
     document.addEventListener('click', (e) => {
         const target = e.target.closest('button, .material-icons[onclick], .del-btn');
         if (!target) return;
         if (target.id === 'sound-toggle-btn' || target.classList.contains('voice-test-btn')) return;
-        if (target.classList.contains('btn-d') || target.classList.contains('del-btn')) {
-            SoundEngine.play('warning');
-        } else {
-            SoundEngine.play('click');
-        }
+        if (target.classList.contains('btn-d') || target.classList.contains('del-btn')) SoundEngine.play('warning');
+        else SoundEngine.play('click');
     }, true);
 
-    // iOS-style Alert & Confirm helpers with Myanmar voice
     window.iosAlert = (message, title = 'သတိပေးချက်', soundType = 'warning', spokenText = null) => {
         return new Promise((resolve) => {
             SoundEngine.play(soundType);
             SoundEngine.speak(spokenText || message);
             const backdrop = document.getElementById('ios-dialog-backdrop');
+            document.getElementById('ios-dialog-badge').textContent = 'သတိပေးချက်';
             document.getElementById('ios-dialog-title').textContent = title;
             document.getElementById('ios-dialog-msg').textContent = message;
-            const actions = document.getElementById('ios-dialog-actions');
-            actions.innerHTML = `<button class="ios-dialog-btn" id="ios-ok-btn">OK</button>`;
+            document.getElementById('ios-dialog-actions').innerHTML = `<button class="ios-dialog-btn" id="ios-ok-btn">OK</button>`;
             backdrop.classList.add('show');
             document.getElementById('ios-ok-btn').onclick = () => {
                 SoundEngine.play('click');
@@ -444,22 +421,22 @@
         });
     };
 
-    window.iosConfirm = (message, title = 'အတည်ပြုပါ', danger = true, spokenText = null) => {
+    window.iosConfirm = (message, title = 'ထွက်မည်လား', confirmLabel = 'ထွက်မယ်', spokenText = null) => {
         return new Promise((resolve) => {
             SoundEngine.play('warning');
             SoundEngine.speak(spokenText || message);
             const backdrop = document.getElementById('ios-dialog-backdrop');
+            document.getElementById('ios-dialog-badge').textContent = 'အတည်ပြုချက်';
             document.getElementById('ios-dialog-title').textContent = title;
             document.getElementById('ios-dialog-msg').textContent = message;
-            const actions = document.getElementById('ios-dialog-actions');
-            actions.innerHTML = `
-                <button class="ios-dialog-btn" id="ios-cancel-btn">မလုပ်တော့ပါ</button>
-                <button class="ios-dialog-btn ${danger ? 'danger' : ''}" id="ios-confirm-btn">ထွက်မယ်</button>
+            document.getElementById('ios-dialog-actions').innerHTML = `
+                <button class="ios-dialog-btn" id="ios-cancel-btn">မထွက်တော့ပါ</button>
+                <button class="ios-dialog-btn danger" id="ios-confirm-btn">${confirmLabel}</button>
             `;
             backdrop.classList.add('show');
             document.getElementById('ios-cancel-btn').onclick = () => {
                 SoundEngine.play('close');
-                SoundEngine.speak('မလုပ်တော့ပါ');
+                SoundEngine.speak('မထွက်တော့ပါ');
                 backdrop.classList.remove('show');
                 resolve(false);
             };
@@ -473,14 +450,15 @@
 
     window.confirmLogout = async () => {
         const ok = await iosConfirm(
-            'စနစ်ထဲက ထွက်မှာ သေချာပါသလား?',
-            'ထွက်မည်',
-            true,
-            'စနစ်ထဲက ထွက်မယ်နော်၊ သေချာလား'
+            'စနစ်ထဲက ထွက်တော့မယ်နော်။ သေချာလား?',
+            'Log Out ထွက်မည်',
+            'ထွက်မယ်',
+            'စနစ်ထဲက ထွက်တော့မယ်နော်၊ သေချာလား'
         );
         if (ok) {
             SoundEngine.speak('ထွက်ပါပြီ');
-            setTimeout(() => location.reload(), 550);
+            sessionStorage.removeItem('isLoggedIn');
+            setTimeout(() => location.reload(), 650);
         }
     };
 </script>
@@ -508,13 +486,11 @@
         const btn = document.getElementById('clearSearch');
         btn.style.display = document.getElementById('drSearch').value ? 'block' : 'none';
     };
-
     window.clearDrSearch = () => {
         document.getElementById('drSearch').value = '';
         document.getElementById('clearSearch').style.display = 'none';
         window.filterDoctors();
     };
-
     function getSafeDay() {
         const el = document.getElementById('dayIn');
         if (!el) return new Date().getDate();
@@ -523,7 +499,6 @@
         if (d > 31) { el.value = 31; return 31; }
         return d;
     }
-
     function getSafeYear() {
         const el = document.getElementById('yearIn');
         if (!el) return new Date().getFullYear();
@@ -531,75 +506,55 @@
         if (isNaN(y) || y < 1900) return new Date().getFullYear();
         return y;
     }
-
     function getDatabaseKeys(monthStr, yearNum) {
         const mIdx = months.indexOf(monthStr);
         const mNumStr = String(mIdx + 1).padStart(2, '0');
         return [`${monthStr}_${yearNum}`, `${mNumStr}_${yearNum}`];
     }
-
     function getMonthData(monthStr, yearNum) {
         const keys = getDatabaseKeys(monthStr, yearNum);
         return database[keys[1]] || database[keys[0]] || null;
     }
-
     function startSync() {
         onSnapshot(doc(db, "xray_system", "main_data"), (snapshot) => {
             if (snapshot.exists()) {
                 const data = snapshot.data();
-                database = data.db || {}; 
-                config = data.cfg || config; 
-                doctors = data.drs || [];
+                database = data.db || {}; config = data.cfg || config; doctors = data.drs || [];
                 if(sessionStorage.getItem('isLoggedIn') === 'true') {
-                    window.updateUI();
-                    window.renderDrMgr();
-                    const dot = document.getElementById('stat-dot');
-                    const txt = document.getElementById('stat-text');
-                    if(dot && txt) {
-                        dot.className = "status-dot online-dot";
-                        txt.innerText = "Online";
-                    }
+                    window.updateUI(); window.renderDrMgr();
+                    const dot = document.getElementById('stat-dot'), txt = document.getElementById('stat-text');
+                    if(dot && txt) { dot.className = "status-dot online-dot"; txt.innerText = "Online"; }
                 }
             }
         });
     }
-
     window.doLogin = async () => {
         const u = document.getElementById('userIn').value, p = document.getElementById('passIn').value;
         if(u === config.admin_user && p === config.admin_pass) {
-            SoundEngine.play('success');
-            SoundEngine.speak('အက်ဒမင်အကောင့် ဝင်ရောက်ပြီးပါပြီ');
+            SoundEngine.play('success'); SoundEngine.speak('အက်ဒမင်အကောင့် ဝင်ရောက်ပြီးပါပြီ');
             sessionStorage.setItem('role', 'admin'); sessionStorage.setItem('isLoggedIn', 'true'); boot();
-        }
-        else if(u === config.user_user && p === config.user_pass) {
-            SoundEngine.play('success');
-            SoundEngine.speak('အကောင့် ဝင်ရောက်ပြီးပါပြီ');
+        } else if(u === config.user_user && p === config.user_pass) {
+            SoundEngine.play('success'); SoundEngine.speak('အကောင့် ဝင်ရောက်ပြီးပါပြီ');
             sessionStorage.setItem('role', 'user'); sessionStorage.setItem('isLoggedIn', 'true'); boot();
-        }
-        else {
+        } else {
             await iosAlert("Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။", "Login Failed!", 'error', 'အကောင့်အချက်အလက် မှားယွင်းနေပါတယ်');
         }
     };
-
     function boot() {
         document.getElementById('login-screen').style.display='none';
-        
         document.getElementById('app-root').innerHTML = `
             <div id="app-body">
                 <div class="status-bar">
                     <span>PRO SYSTEM (<span id="role-text"></span>)</span>
                     <div style="display:flex; align-items:center; gap:8px;">
                         <div class="sound-pill no-print">
-                            <span id="sound-toggle-btn" class="material-icons" style="font-size:18px; cursor:pointer;" onclick="toggleSoundMute()">
-                                <span id="sound-icon">volume_up</span>
-                            </span>
+                            <span id="sound-toggle-btn" class="material-icons" style="font-size:18px; cursor:pointer;" onclick="toggleSoundMute()"><span id="sound-icon">volume_up</span></span>
                             <input id="sound-vol" type="range" min="0.2" max="1" step="0.05" value="1" onchange="changeSoundVolume(this.value)">
                             <button class="voice-test-btn" onclick="testMyanmarVoice()">Test</button>
                         </div>
                         <div><span id="stat-dot" class="status-dot online-dot"></span> <span id="stat-text">Online</span></div>
                     </div>
                 </div>
-                
                 <div class="card no-print" style="display:flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-radius: 0 0 12px 12px; border-top: none;">
                     <b>DASHBOARD</b>
                     <div style="display:flex; gap: 15px;">
@@ -607,18 +562,15 @@
                         <span class="material-icons" style="color:var(--danger); cursor:pointer;" onclick="confirmLogout()">logout</span>
                     </div>
                 </div>
-
                 <div class="no-print" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 12px;">
                     <button class="btn btn-p" onclick="switchTab('m')">လချုပ်</button>
                     <button class="btn btn-s" onclick="switchTab('y')">နှစ်ချုပ်</button>
                     <button class="btn btn-w" onclick="openFullSheet()">ဇယားကွက်</button>
                 </div>
-
                 <div id="view-m" class="print-area">
                     <div class="card no-print">
                         <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
-                            <input type="number" id="dayIn">
-                            <select id="monthIn"></select>
+                            <input type="number" id="dayIn"><select id="monthIn"></select>
                         </div>
                         <input type="number" id="yearIn">
                         <button class="btn btn-p" style="width:100%; padding:15px;" onclick="openEntry()"><span class="material-icons">add_box</span> ယနေ့စာရင်းသွင်းရန်</button>
@@ -634,317 +586,112 @@
                                 <tbody id="m-table-body"></tbody>
                             </table>
                         </div>
-                        <button class="btn btn-print no-print" onclick="SoundEngine.speak('လချုပ် ပရင့်ထုတ်နေပါတယ်'); window.print()">
-                            <span class="material-icons">print</span> လချုပ် PRINT ထုတ်ရန်
-                        </button>
+                        <button class="btn btn-print no-print" onclick="SoundEngine.speak('လချုပ် ပရင့်ထုတ်နေပါတယ်'); window.print()"><span class="material-icons">print</span> လချုပ် PRINT ထုတ်ရန်</button>
                     </div>
                 </div>
-
                 <div id="view-y" style="display:none;" class="card print-area">
                     <h3 style="text-align:center; margin-top:0;">Yearly Summary - <span id="y-label"></span></h3>
                     <div style="overflow-x:auto;">
                         <table id="yearlyTable">
-                            <thead>
-                                <tr><th>Doctor Name</th><th>W Total</th><th>R Total</th><th>Grand Total</th></tr>
-                            </thead>
+                            <thead><tr><th>Doctor Name</th><th>W Total</th><th>R Total</th><th>Grand Total</th></tr></thead>
                             <tbody id="y-table-body"></tbody>
                         </table>
                     </div>
-                    <button class="btn btn-print no-print" onclick="SoundEngine.speak('နှစ်ချုပ် ပရင့်ထုတ်နေပါတယ်'); window.print()">
-                        <span class="material-icons">print</span> နှစ်ချုပ် PRINT ထုတ်ရန်
-                    </button>
+                    <button class="btn btn-print no-print" onclick="SoundEngine.speak('နှစ်ချုပ် ပရင့်ထုတ်နေပါတယ်'); window.print()"><span class="material-icons">print</span> နှစ်ချုပ် PRINT ထုတ်ရန်</button>
                 </div>
             </div>`;
-
         syncSoundUI();
         document.getElementById('role-text').innerText = sessionStorage.getItem('role').toUpperCase();
         if(sessionStorage.getItem('role') === 'admin') document.getElementById('admin-gear').style.display = 'block';
-        
         const d = new Date();
         document.getElementById('monthIn').innerHTML = months.map(m => `<option value="${m}">${m}</option>`).join('');
         document.getElementById('monthIn').selectedIndex = d.getMonth();
         document.getElementById('dayIn').value = d.getDate();
         document.getElementById('yearIn').value = d.getFullYear();
-
-        document.getElementById('dayIn').addEventListener('change', () => { SoundEngine.play('click'); SoundEngine.speak('ရက်ပြောင်းလိုက်ပါပြီ'); window.updateUI(); });
-        document.getElementById('monthIn').addEventListener('change', () => { SoundEngine.play('click'); SoundEngine.speak('လပြောင်းလိုက်ပါပြီ'); window.updateUI(); });
-        document.getElementById('yearIn').addEventListener('change', () => { SoundEngine.play('click'); SoundEngine.speak('နှစ်ပြောင်းလိုက်ပါပြီ'); window.updateUI(); });
-
+        document.getElementById('dayIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
+        document.getElementById('monthIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
+        document.getElementById('yearIn').addEventListener('change', () => { SoundEngine.play('click'); window.updateUI(); });
         window.updateUI();
     }
-
     window.switchTab = (tab) => {
-        if(tab === 'm') {
-            SoundEngine.speak('လချုပ်စာရင်း');
-            document.getElementById('view-m').style.display = 'block';
-            document.getElementById('view-y').style.display = 'none';
-        }
-        if(tab === 'y') {
-            SoundEngine.speak('နှစ်ချုပ်စာရင်း');
-            document.getElementById('view-m').style.display = 'none';
-            document.getElementById('view-y').style.display = 'block';
-        }
+        if(tab === 'm') { SoundEngine.speak('လချုပ်စာရင်း'); document.getElementById('view-m').style.display = 'block'; document.getElementById('view-y').style.display = 'none'; }
+        if(tab === 'y') { SoundEngine.speak('နှစ်ချုပ်စာရင်း'); document.getElementById('view-m').style.display = 'none'; document.getElementById('view-y').style.display = 'block'; }
         window.updateUI();
     };
-
-    window.openModal = (id) => {
-        SoundEngine.play('open');
-        SoundEngine.speak(id === 'settingsModal' ? 'ဆက်တင်ဖွင့်ပါပြီ' : 'ဇယားဖွင့်ပါပြီ');
-        document.getElementById(id).style.display = 'block';
-        if(id === 'settingsModal') window.renderDrMgr();
-    };
-    window.closeModal = (id) => {
-        SoundEngine.play('close');
-        SoundEngine.speak('ပိတ်လိုက်ပါပြီ');
-        document.getElementById(id).style.display = 'none';
-    };
-
-    window.openEntry = () => {
-        SoundEngine.play('open');
-        SoundEngine.speak(`ရက် ${getSafeDay()} စာရင်းသွင်းမယ်`);
-        document.getElementById('entryModal').style.display='block';
-        document.getElementById('dayLabel').innerText = getSafeDay();
-        window.renderEntryRows(doctors);
-    };
-
-    window.closeEntry = async () => {
-        SoundEngine.play('save');
-        SoundEngine.speak('စာရင်းသိမ်းပြီးပါပြီ');
-        document.getElementById('entryModal').style.display='none';
-        await saveToFirebase();
-    };
-
-    window.filterDoctors = () => {
-        window.renderEntryRows(doctors.filter(dr => dr.toLowerCase().includes(document.getElementById('drSearch').value.toLowerCase())));
-    };
-
+    window.openModal = (id) => { SoundEngine.play('open'); document.getElementById(id).style.display = 'block'; if(id === 'settingsModal') window.renderDrMgr(); };
+    window.closeModal = (id) => { SoundEngine.play('close'); document.getElementById(id).style.display = 'none'; };
+    window.openEntry = () => { SoundEngine.play('open'); SoundEngine.speak(`ရက် ${getSafeDay()} စာရင်းသွင်းမယ်`); document.getElementById('entryModal').style.display='block'; document.getElementById('dayLabel').innerText = getSafeDay(); window.renderEntryRows(doctors); };
+    window.closeEntry = async () => { SoundEngine.play('save'); SoundEngine.speak('စာရင်းသိမ်းပြီးပါပြီ'); document.getElementById('entryModal').style.display='none'; await saveToFirebase(); };
+    window.filterDoctors = () => { window.renderEntryRows(doctors.filter(dr => dr.toLowerCase().includes(document.getElementById('drSearch').value.toLowerCase()))); };
     window.renderEntryRows = (list) => {
         const d = getSafeDay(), m = document.getElementById('monthIn').value, y = getSafeYear();
         const keys = getDatabaseKeys(m, y);
         const mData = database[keys[1]] || database[keys[0]] || {};
-        
         document.getElementById('entryRows').innerHTML = list.map(dr => {
             const idx = doctors.indexOf(dr);
             const val = mData[d]?.[idx] || {w:'', r:''};
-            return `<div class="entry-row">
-                <div style="color:white; grid-column: span 2; font-weight:bold; font-size:13px;">${dr}</div>
-                <input type="number" value="${val.w}" placeholder="W" onchange="window.updateVal(${idx}, 'w', this.value)">
-                <input type="number" value="${val.r}" placeholder="R" onchange="window.updateVal(${idx}, 'r', this.value)">
-            </div>`;
+            return `<div class="entry-row"><div style="color:white; grid-column: span 2; font-weight:bold; font-size:13px;">${dr}</div><input type="number" value="${val.w}" placeholder="W" onchange="window.updateVal(${idx}, 'w', this.value)"><input type="number" value="${val.r}" placeholder="R" onchange="window.updateVal(${idx}, 'r', this.value)"></div>`;
         }).join('');
         window.calcDaily();
     }
-
     window.updateVal = (idx, type, val) => {
         SoundEngine.play('click');
         const d = getSafeDay(), m = document.getElementById('monthIn').value, y = getSafeYear();
-        const keys = getDatabaseKeys(m, y);
-        const writeKey = keys[1]; 
-
-        if(!database[writeKey] && database[keys[0]]) {
-            database[writeKey] = database[keys[0]];
-            delete database[keys[0]];
-        }
-
-        if(!database[writeKey]) database[writeKey] = {}; 
+        const keys = getDatabaseKeys(m, y), writeKey = keys[1];
+        if(!database[writeKey] && database[keys[0]]) { database[writeKey] = database[keys[0]]; delete database[keys[0]]; }
+        if(!database[writeKey]) database[writeKey] = {};
         if(!database[writeKey][d]) database[writeKey][d] = {};
         if(!database[writeKey][d][idx]) database[writeKey][d][idx] = {w:'', r:''};
         database[writeKey][d][idx][type] = val;
         window.calcDaily();
     };
-
     window.calcDaily = () => {
         let tw = 0, tr = 0, active = 0;
         const d = getSafeDay(), m = document.getElementById('monthIn').value, y = getSafeYear();
         const mData = getMonthData(m, y);
-        
-        doctors.forEach((_, i) => {
-            const r = mData?.[d]?.[i];
-            const w = +r?.w || 0, rr = +r?.r || 0;
-            if(w > 0 || rr > 0) active++;
-            tw += w; tr += rr;
-        });
-        document.getElementById('d-w').innerText = tw; document.getElementById('d-r').innerText = tr;
-        document.getElementById('d-all').innerText = tw+tr; document.getElementById('active-dr-count').innerText = active;
+        doctors.forEach((_, i) => { const r = mData?.[d]?.[i]; const w = +r?.w || 0, rr = +r?.r || 0; if(w > 0 || rr > 0) active++; tw += w; tr += rr; });
+        document.getElementById('d-w').innerText = tw; document.getElementById('d-r').innerText = tr; document.getElementById('d-all').innerText = tw+tr; document.getElementById('active-dr-count').innerText = active;
     }
-
     window.updateUI = () => {
         if(sessionStorage.getItem('isLoggedIn') !== 'true') return;
-        const m = document.getElementById('monthIn').value, y = getSafeYear();
-        const mData = getMonthData(m, y);
-        
-        document.getElementById('y-label').innerText = y;
-        document.getElementById('m-print-label').innerText = m + " " + y;
-        let mHtml = "", yHtml = "";
-        
-        let grandMonthWQty = 0, grandMonthWAmt = 0;
-        let grandMonthRQty = 0, grandMonthRAmt = 0;
-        let grandMonthTotalAmt = 0;
-
-        let grandYearWQty = 0, grandYearRQty = 0, grandYearTotalAmt = 0;
-        
+        const m = document.getElementById('monthIn').value, y = getSafeYear(), mData = getMonthData(m, y);
+        document.getElementById('y-label').innerText = y; document.getElementById('m-print-label').innerText = m + " " + y;
+        let mHtml = "", yHtml = "", grandMonthWQty = 0, grandMonthWAmt = 0, grandMonthRQty = 0, grandMonthRAmt = 0, grandMonthTotalAmt = 0, grandYearWQty = 0, grandYearRQty = 0, grandYearTotalAmt = 0;
         doctors.forEach((dr, i) => {
             let mw = 0, mr = 0, yw = 0, yr = 0;
-            
-            if (mData) {
-                Object.keys(mData).forEach(dayKey => {
-                    const dData = mData[dayKey];
-                    if (dData && dData[i]) {
-                        mw += (+dData[i].w || 0);
-                        mr += (+dData[i].r || 0);
-                    }
-                });
-            }
-
-            Object.keys(database).filter(k => k.includes(String(y))).forEach(k => {
-                if (database[k]) {
-                    Object.keys(database[k]).forEach(dayKey => {
-                        const dData = database[k][dayKey];
-                        if (dData && dData[i]) {
-                            yw += (+dData[i].w || 0);
-                            yr += (+dData[i].r || 0);
-                        }
-                    });
-                }
-            });
-
-            if(mw+mr > 0) {
-                const wAmt = mw * config.w_rate, rAmt = mr * config.r_rate;
-                const rowTot = wAmt + rAmt;
-                mHtml += `<tr><td class="dr-name">${dr}</td><td>${mw}</td><td>${wAmt.toLocaleString()}</td><td>${mr}</td><td>${rAmt.toLocaleString()}</td><td style="color:#6366f1; font-weight:bold;">${rowTot.toLocaleString()}</td></tr>`;
-                
-                grandMonthWQty += mw; grandMonthWAmt += wAmt;
-                grandMonthRQty += mr; grandMonthRAmt += rAmt;
-                grandMonthTotalAmt += rowTot;
-            }
-            if(yw+yr > 0) {
-                const tot = (yw * config.w_rate) + (yr * config.r_rate);
-                yHtml += `<tr><td class="dr-name">${dr}</td><td>${yw}</td><td>${yr}</td><td style="color:#6366f1; font-weight:bold;">${tot.toLocaleString()}</td></tr>`;
-                
-                grandYearWQty += yw; grandYearRQty += yr; grandYearTotalAmt += tot;
-            }
+            if (mData) Object.keys(mData).forEach(dayKey => { const dData = mData[dayKey]; if (dData && dData[i]) { mw += (+dData[i].w || 0); mr += (+dData[i].r || 0); } });
+            Object.keys(database).filter(k => k.includes(String(y))).forEach(k => { if (database[k]) Object.keys(database[k]).forEach(dayKey => { const dData = database[k][dayKey]; if (dData && dData[i]) { yw += (+dData[i].w || 0); yr += (+dData[i].r || 0); } }); });
+            if(mw+mr > 0) { const wAmt = mw * config.w_rate, rAmt = mr * config.r_rate, rowTot = wAmt + rAmt; mHtml += `<tr><td class="dr-name">${dr}</td><td>${mw}</td><td>${wAmt.toLocaleString()}</td><td>${mr}</td><td>${rAmt.toLocaleString()}</td><td style="color:#6366f1; font-weight:bold;">${rowTot.toLocaleString()}</td></tr>`; grandMonthWQty += mw; grandMonthWAmt += wAmt; grandMonthRQty += mr; grandMonthRAmt += rAmt; grandMonthTotalAmt += rowTot; }
+            if(yw+yr > 0) { const tot = (yw * config.w_rate) + (yr * config.r_rate); yHtml += `<tr><td class="dr-name">${dr}</td><td>${yw}</td><td>${yr}</td><td style="color:#6366f1; font-weight:bold;">${tot.toLocaleString()}</td></tr>`; grandYearWQty += yw; grandYearRQty += yr; grandYearTotalAmt += tot; }
         });
-
-        if(grandMonthTotalAmt > 0) {
-            mHtml += `<tr class="grand-total-row"><td>TOTAL</td><td>${grandMonthWQty}</td><td>${grandMonthWAmt.toLocaleString()}</td><td>${grandMonthRQty}</td><td>${grandMonthRAmt.toLocaleString()}</td><td>${grandMonthTotalAmt.toLocaleString()}</td></tr>`;
-        }
-        if(grandYearTotalAmt > 0) {
-            yHtml += `<tr class="grand-total-row"><td>TOTAL</td><td>${grandYearWQty}</td><td>${grandYearRQty}</td><td>${grandYearTotalAmt.toLocaleString()}</td></tr>`;
-        }
-
-        const mBody = document.getElementById('m-table-body');
-        const yBody = document.getElementById('y-table-body');
-        if(mBody) mBody.innerHTML = mHtml;
-        if(yBody) yBody.innerHTML = yHtml;
-        
+        if(grandMonthTotalAmt > 0) mHtml += `<tr class="grand-total-row"><td>TOTAL</td><td>${grandMonthWQty}</td><td>${grandMonthWAmt.toLocaleString()}</td><td>${grandMonthRQty}</td><td>${grandMonthRAmt.toLocaleString()}</td><td>${grandMonthTotalAmt.toLocaleString()}</td></tr>`;
+        if(grandYearTotalAmt > 0) yHtml += `<tr class="grand-total-row"><td>TOTAL</td><td>${grandYearWQty}</td><td>${grandYearRQty}</td><td>${grandYearTotalAmt.toLocaleString()}</td></tr>`;
+        const mBody = document.getElementById('m-table-body'), yBody = document.getElementById('y-table-body');
+        if(mBody) mBody.innerHTML = mHtml; if(yBody) yBody.innerHTML = yHtml;
         document.getElementById('rateW').value = config.w_rate; document.getElementById('rateR').value = config.r_rate;
         document.getElementById('cfgAdminU').value = config.admin_user; document.getElementById('cfgAdminP').value = config.admin_pass;
         document.getElementById('cfgUserU').value = config.user_user; document.getElementById('cfgUserP').value = config.user_pass;
     }
-
-    window.updateRates = async () => {
-        config.w_rate = +document.getElementById('rateW').value;
-        config.r_rate = +document.getElementById('rateR').value;
-        await saveToFirebase();
-        await iosAlert("နှုန်းထားများကို Update လုပ်ပြီးပါပြီ။", "Rates Updated!", 'success', 'နှုန်းထားတွေ ပြင်ပြီးပါပြီ');
-    };
-
-    window.updatePasswords = async () => {
-        config.admin_user = document.getElementById('cfgAdminU').value;
-        config.admin_pass = document.getElementById('cfgAdminP').value;
-        config.user_user = document.getElementById('cfgUserU').value;
-        config.user_pass = document.getElementById('cfgUserP').value;
-        await saveToFirebase();
-        await iosAlert("Password များကို Update လုပ်ပြီးပါပြီ။", "Passwords Updated!", 'success', 'စကားဝှက်တွေ ပြင်ပြီးပါပြီ');
-    };
-
-    window.addDr = async () => {
-        const n = document.getElementById('newDr').value.trim();
-        if(n) {
-            doctors.push(n);
-            document.getElementById('newDr').value='';
-            await saveToFirebase();
-            window.renderDrMgr();
-            SoundEngine.play('success');
-            SoundEngine.speak(`${n} ကို ထည့်ပြီးပါပြီ`);
-        }
-    };
-
-    window.removeDr = async (i) => {
-        const drName = doctors[i];
-        const ok = await iosConfirm(`${drName} ကို စာရင်းမှ ဖျက်မှာ သေချာပါသလား?`, "Delete Doctor", true, `${drName} ကို ဖျက်မယ်နော်၊ သေချာလား`);
-        if(ok) {
-            doctors.splice(i,1);
-            await saveToFirebase();
-            window.renderDrMgr();
-            SoundEngine.speak('ဖျက်ပြီးပါပြီ');
-        }
-    };
-
-    window.renderDrMgr = () => {
-        document.getElementById('drManagerList').innerHTML = doctors.map((dr, i) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #eee;">
-                <span>${dr}</span>
-                <button class="del-btn" onclick="window.removeDr(${i})"><span class="material-icons">delete</span></button>
-            </div>
-        `).join('');
-    }
-
-    async function saveToFirebase() {
-        await setDoc(doc(db, "xray_system", "main_data"), { db: database, cfg: config, drs: doctors }, { merge: true });
-    }
-
+    window.updateRates = async () => { config.w_rate = +document.getElementById('rateW').value; config.r_rate = +document.getElementById('rateR').value; await saveToFirebase(); await iosAlert("နှုန်းထားများကို Update လုပ်ပြီးပါပြီ။", "Rates Updated!", 'success', 'နှုန်းထားတွေ ပြင်ပြီးပါပြီ'); };
+    window.updatePasswords = async () => { config.admin_user = document.getElementById('cfgAdminU').value; config.admin_pass = document.getElementById('cfgAdminP').value; config.user_user = document.getElementById('cfgUserU').value; config.user_pass = document.getElementById('cfgUserP').value; await saveToFirebase(); await iosAlert("Password များကို Update လုပ်ပြီးပါပြီ။", "Passwords Updated!", 'success', 'စကားဝှက်တွေ ပြင်ပြီးပါပြီ'); };
+    window.addDr = async () => { const n = document.getElementById('newDr').value.trim(); if(n) { doctors.push(n); document.getElementById('newDr').value=''; await saveToFirebase(); window.renderDrMgr(); SoundEngine.play('success'); SoundEngine.speak(`${n} ကို ထည့်ပြီးပါပြီ`); } };
+    window.removeDr = async (i) => { const drName = doctors[i]; const ok = await iosConfirm(`${drName} ကို စာရင်းမှ ဖျက်မှာ သေချာပါသလား?`, "Delete Doctor", "ဖျက်မယ်", `${drName} ကို ဖျက်မယ်နော်၊ သေချာလား`); if(ok) { doctors.splice(i,1); await saveToFirebase(); window.renderDrMgr(); SoundEngine.speak('ဖျက်ပြီးပါပြီ'); } };
+    window.renderDrMgr = () => { document.getElementById('drManagerList').innerHTML = doctors.map((dr, i) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #eee;"><span>${dr}</span><button class="del-btn" onclick="window.removeDr(${i})"><span class="material-icons">delete</span></button></div>`).join(''); }
+    async function saveToFirebase() { await setDoc(doc(db, "xray_system", "main_data"), { db: database, cfg: config, drs: doctors }, { merge: true }); }
     window.openFullSheet = () => {
-        SoundEngine.play('open');
-        SoundEngine.speak('လစဉ်ဇယားကွက် ဖွင့်ပါပြီ');
-        document.getElementById('fullSheetModal').style.display = 'block';
-        const m = document.getElementById('monthIn').value, y = getSafeYear();
-        const mData = getMonthData(m, y);
-        
-        let headerHtml = `<tr><th class="sticky-col">Doctor</th>`;
-        for (let day = 1; day <= 31; day++) { headerHtml += `<th colspan="2">Day ${day}</th>`; }
-        headerHtml += `<th colspan="2">Total</th></tr><tr><th class="sticky-col"></th>`;
-        for (let day = 1; day <= 31; day++) { headerHtml += `<th>W</th><th>R</th>`; }
-        headerHtml += `<th>W</th><th>R</th></tr>`;
-
-        let bodyHtml = "";
-        let dailyTotals = Array.from({ length: 32 }, () => ({ w: 0, r: 0 }));
-        let grandTotalW = 0, grandTotalR = 0;
-
+        SoundEngine.play('open'); document.getElementById('fullSheetModal').style.display = 'block';
+        const m = document.getElementById('monthIn').value, y = getSafeYear(), mData = getMonthData(m, y);
+        let headerHtml = `<tr><th class="sticky-col">Doctor</th>`; for (let day = 1; day <= 31; day++) headerHtml += `<th colspan="2">Day ${day}</th>`; headerHtml += `<th colspan="2">Total</th></tr><tr><th class="sticky-col"></th>`; for (let day = 1; day <= 31; day++) headerHtml += `<th>W</th><th>R</th>`; headerHtml += `<th>W</th><th>R</th></tr>`;
+        let bodyHtml = "", dailyTotals = Array.from({ length: 32 }, () => ({ w: 0, r: 0 })), grandTotalW = 0, grandTotalR = 0;
         doctors.forEach((dr, i) => {
-            let rowHtml = `<tr><td class="dr-name sticky-col">${dr}</td>`;
-            let totalW = 0, totalR = 0, hasData = false;
-            
-            for (let day = 1; day <= 31; day++) {
-                const val = mData?.[day]?.[i] || { w: '', r: '' };
-                rowHtml += `<td>${val.w}</td><td>${val.r}</td>`;
-                const wNum = (+val.w || 0), rNum = (+val.r || 0);
-                totalW += wNum; totalR += rNum;
-                dailyTotals[day].w += wNum; dailyTotals[day].r += rNum;
-                if(wNum > 0 || rNum > 0) hasData = true;
-            }
-            rowHtml += `<td style="color:#6366f1; font-weight:bold;">${totalW}</td><td style="color:#6366f1; font-weight:bold;">${totalR}</td></tr>`;
-            grandTotalW += totalW; grandTotalR += totalR;
-            if(hasData) bodyHtml += rowHtml;
+            let rowHtml = `<tr><td class="dr-name sticky-col">${dr}</td>`, totalW = 0, totalR = 0, hasData = false;
+            for (let day = 1; day <= 31; day++) { const val = mData?.[day]?.[i] || { w: '', r: '' }; rowHtml += `<td>${val.w}</td><td>${val.r}</td>`; const wNum = (+val.w || 0), rNum = (+val.r || 0); totalW += wNum; totalR += rNum; dailyTotals[day].w += wNum; dailyTotals[day].r += rNum; if(wNum > 0 || rNum > 0) hasData = true; }
+            rowHtml += `<td style="color:#6366f1; font-weight:bold;">${totalW}</td><td style="color:#6366f1; font-weight:bold;">${totalR}</td></tr>`; grandTotalW += totalW; grandTotalR += totalR; if(hasData) bodyHtml += rowHtml;
         });
-
-        let totalRowHtml = `<tr class="grand-total-row"><td class="sticky-col">TOTAL</td>`;
-        for (let day = 1; day <= 31; day++) { totalRowHtml += `<td>${dailyTotals[day].w || ''}</td><td>${dailyTotals[day].r || ''}</td>`; }
-        totalRowHtml += `<td>${grandTotalW}</td><td>${grandTotalR}</td></tr>`;
-        bodyHtml += totalRowHtml;
-
-        document.getElementById('fullSheetTable').innerHTML = `<thead>${headerHtml}</thead><tbody>${bodyHtml}</tbody>`;
+        let totalRowHtml = `<tr class="grand-total-row"><td class="sticky-col">TOTAL</td>`; for (let day = 1; day <= 31; day++) totalRowHtml += `<td>${dailyTotals[day].w || ''}</td><td>${dailyTotals[day].r || ''}</td>`; totalRowHtml += `<td>${grandTotalW}</td><td>${grandTotalR}</td></tr>`;
+        document.getElementById('fullSheetTable').innerHTML = `<thead>${headerHtml}</thead><tbody>${bodyHtml + totalRowHtml}</tbody>`;
     };
-
-    window.printFullSheet = () => {
-        SoundEngine.play('success');
-        SoundEngine.speak('ဇယားကွက် ပရင့်ထုတ်နေပါတယ်');
-        const styleEl = document.getElementById('fullSheetPrintStyle');
-        styleEl.innerHTML = `@media print { @page { size: landscape; margin: 8mm; } }`;
-        window.print();
-        setTimeout(() => { styleEl.innerHTML = ""; }, 1000);
-    };
-
+    window.printFullSheet = () => { SoundEngine.play('success'); const styleEl = document.getElementById('fullSheetPrintStyle'); styleEl.innerHTML = `@media print { @page { size: landscape; margin: 8mm; } }`; window.print(); setTimeout(() => { styleEl.innerHTML = ""; }, 1000); };
     startSync();
 </script>
 </body>
