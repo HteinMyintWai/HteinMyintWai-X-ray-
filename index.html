@@ -237,7 +237,12 @@
 </div>
 
 <script>
-    // Melodic iOS-style chime engine (TTS removed)
+    // Block any speechSynthesis calls just in case WebView/browser has it
+    if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+
+    // Melodic iOS-style chime engine (pure audio, zero speech)
     const MelodyEngine = (() => {
         let ctx = null, masterGain = null, compressor = null;
         let muted = localStorage.getItem('xray_sound_muted') === 'true';
