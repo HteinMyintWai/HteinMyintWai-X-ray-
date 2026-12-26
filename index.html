@@ -237,7 +237,7 @@
 </div>
 
 <script>
-    // Melodic iOS-style chime engine (no speech synthesis)
+    // Melodic iOS-style chime engine (TTS removed)
     const MelodyEngine = (() => {
         let ctx = null, masterGain = null, compressor = null;
         let muted = localStorage.getItem('xray_sound_muted') === 'true';
@@ -302,11 +302,11 @@
             try {
                 switch (name) {
                     case 'click':
-                        bell(1046.5, 0, 0.11, 0.26); // soft C6 tap
+                        bell(1046.5, 0, 0.11, 0.26);
                         break;
                     case 'open':
-                        bell(587.33, 0, 0.22, 0.28); // D5
-                        bell(880, 0.07, 0.30, 0.28); // A5
+                        bell(587.33, 0, 0.22, 0.28);
+                        bell(880, 0.07, 0.30, 0.28);
                         break;
                     case 'close':
                         bell(880, 0, 0.20, 0.25);
@@ -314,20 +314,17 @@
                         break;
                     case 'save':
                     case 'success':
-                        // Pleasant iOS major arpeggio
-                        bell(523.25, 0, 0.26, 0.32);    // C5
-                        bell(659.25, 0.08, 0.28, 0.32); // E5
-                        bell(783.99, 0.16, 0.34, 0.34); // G5
-                        bell(1046.5, 0.24, 0.48, 0.34); // C6
+                        bell(523.25, 0, 0.26, 0.32);
+                        bell(659.25, 0.08, 0.28, 0.32);
+                        bell(783.99, 0.16, 0.34, 0.34);
+                        bell(1046.5, 0.24, 0.48, 0.34);
                         break;
                     case 'logoutPrompt':
-                        // Gentle iOS alert melody
-                        bell(783.99, 0, 0.28, 0.34);    // G5
-                        bell(659.25, 0.12, 0.30, 0.32); // E5
-                        bell(783.99, 0.24, 0.42, 0.34); // G5
+                        bell(783.99, 0, 0.28, 0.34);
+                        bell(659.25, 0.12, 0.30, 0.32);
+                        bell(783.99, 0.24, 0.42, 0.34);
                         break;
                     case 'logoutConfirm':
-                        // Calm farewell chord
                         bell(659.25, 0, 0.35, 0.28);
                         bell(523.25, 0.11, 0.45, 0.28);
                         bell(392.00, 0.22, 0.60, 0.26);
@@ -403,7 +400,7 @@
         });
     };
 
-    window.iosConfirm = (message, title = 'Log Out', cancelText = 'မထွက်တော့ပါ', confirmText = 'ထွက်မယ်') => {
+    window.iosConfirm = (message, title = 'Log Out', cancelText = 'မထွက်ဘူး', confirmText = 'ထွက်မယ်') => {
         return new Promise((resolve) => {
             MelodyEngine.play('logoutPrompt');
             const backdrop = document.getElementById('ios-dialog-backdrop');
@@ -429,9 +426,9 @@
 
     window.confirmLogout = async () => {
         const ok = await iosConfirm(
-            'အကောင့်မှ Log Out ထွက်မှာလား၊ မထွက်ဘူးလား?',
+            'ထွက်မှာလား၊ မထွက်ဘူးလား?',
             'Log Out',
-            'မထွက်တော့ပါ',
+            'မထွက်ဘူး',
             'ထွက်မယ်'
         );
         if (ok) {
@@ -621,7 +618,7 @@
         if(!database[writeKey][d][idx]) database[writeKey][d][idx] = {w:'', r:''};
         database[writeKey][d][idx][type] = val;
         window.calcDaily();
-    };
+    }
     window.calcDaily = () => {
         let tw = 0, tr = 0, active = 0;
         const d = getSafeDay(), m = document.getElementById('monthIn').value, y = getSafeYear();
@@ -652,7 +649,7 @@
     window.updateRates = async () => { config.w_rate = +document.getElementById('rateW').value; config.r_rate = +document.getElementById('rateR').value; await saveToFirebase(); await iosAlert("နှုန်းထားများကို Update လုပ်ပြီးပါပြီ။", "Rates Updated!", 'success'); };
     window.updatePasswords = async () => { config.admin_user = document.getElementById('cfgAdminU').value; config.admin_pass = document.getElementById('cfgAdminP').value; config.user_user = document.getElementById('cfgUserU').value; config.user_pass = document.getElementById('cfgUserP').value; await saveToFirebase(); await iosAlert("Password များကို Update လုပ်ပြီးပါပြီ။", "Passwords Updated!", 'success'); };
     window.addDr = async () => { const n = document.getElementById('newDr').value.trim(); if(n) { doctors.push(n); document.getElementById('newDr').value=''; await saveToFirebase(); window.renderDrMgr(); MelodyEngine.play('success'); } };
-    window.removeDr = async (i) => { const drName = doctors[i]; const ok = await iosConfirm(`${drName} ကို စာရင်းမှ ဖျက်မှာလား၊ မဖျက်ဘူးလား?`, "Delete Doctor", "မဖျက်တော့ပါ", "ဖျက်မယ်"); if(ok) { doctors.splice(i,1); await saveToFirebase(); window.renderDrMgr(); } };
+    window.removeDr = async (i) => { const drName = doctors[i]; const ok = await iosConfirm(`${drName} ကို စာရင်းမှ ဖျက်မှာလား၊ မဖျက်ဘူးလား?`, "Delete Doctor", "မဖျက်ဘူး", "ဖျက်မယ်"); if(ok) { doctors.splice(i,1); await saveToFirebase(); window.renderDrMgr(); } };
     window.renderDrMgr = () => { document.getElementById('drManagerList').innerHTML = doctors.map((dr, i) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #eee;"><span>${dr}</span><button class="del-btn" onclick="window.removeDr(${i})"><span class="material-icons">delete</span></button></div>`).join(''); }
     async function saveToFirebase() { await setDoc(doc(db, "xray_system", "main_data"), { db: database, cfg: config, drs: doctors }, { merge: true }); }
     window.openFullSheet = () => {
